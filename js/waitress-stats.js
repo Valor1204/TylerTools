@@ -58,6 +58,47 @@ function populateYearSelector() {
     select.innerHTML = '<option value="all">All Years</option>' + years.map(year => `<option value="${year}">${year}</option>`).join('');
 }
 
+// Days between two dates' positions in the calendar, ignoring the year
+function calendarDistance(a, b) {
+    const position = d => (Date.UTC(2001, d.getMonth(), d.getDate()) - Date.UTC(2001, 0, 1)) / 86400000;
+    const gap = Math.abs(position(a) - position(b));
+    return Math.min(gap, 365 - gap); // wraps around New Year
+}
+
+// Shifts to base today's guess on: same weekday within 10 days of today's date
+// in any year, widening if there are too few to be useful
+function findSimilarShifts(today) {
+    const WINDOW_DAYS = 10;
+    const MIN_SHIFTS = 3;
+    const sameWeekday = waitressData.filter(d => d.date.getDay() === today.getDay());
+
+    const nearby = sameWeekday.filter(d => calendarDistance(d.date, today) <= WINDOW_DAYS);
+    if (nearby.length >= MIN_SHIFTS) return nearby;
+    return sameWeekday.length >= MIN_SHIFTS ? sameWeekday : waitressData;
+}
+
+function clearTipGuess() {
+    document.getElementById('guess-tips').textContent = '-';
+    document.getElementById('guess-percent').textContent = '-';
+}
+
+function makeTipGuess() {
+    const sales = parseFloat(document.getElementById('guess-sales').value);
+    if (!(sales > 0)) {
+        clearTipGuess();
+        return;
+    }
+
+    const percents = findSimilarShifts(new Date()).map(d => d.tipPercent).sort((a, b) => a - b);
+    // Any value in the middle half of similar shifts, evenly likely, new on every guess
+    const quantile = q => percents[Math.round(q * (percents.length - 1))];
+    const low = quantile(0.25);
+    const percent = low + Math.random() * (quantile(0.75) - low);
+
+    document.getElementById('guess-tips').textContent = `$${Math.round(sales * percent / 100)}`;
+    document.getElementById('guess-percent').textContent = `${percent.toFixed(2)}%`;
+}
+
 function updateThisDayInHistory() {
     const today = new Date();
     const month = today.getMonth();

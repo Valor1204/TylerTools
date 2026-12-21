@@ -25,6 +25,28 @@
             <!-- Main Content (hidden until data loaded) -->
             <div id="stats-content" class="hidden">
 
+                <!-- Tip Guesser -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">🔮 Today's Tip Guesser</h3>
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+                        <label for="guess-sales" class="block text-sm font-medium text-gray-700 mb-2">Today's sales ($)</label>
+                        <form class="flex gap-2" onsubmit="event.preventDefault(); makeTipGuess();">
+                            <input type="number" id="guess-sales" min="0" step="any" inputmode="decimal" placeholder="e.g. 900" oninput="clearTipGuess()" class="block w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Guess</button>
+                        </form>
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <div class="text-3xl font-bold text-blue-700" id="guess-tips">-</div>
+                                <div class="text-sm text-gray-600">Guessed Tips</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-blue-700" id="guess-percent">-</div>
+                                <div class="text-sm text-gray-600">Tip %</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- This Day in History -->
                 <div class="mb-8">
                     <h3 class="text-xl font-bold text-gray-900 mb-4">📅 This Day in History</h3>
