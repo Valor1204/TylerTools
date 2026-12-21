@@ -81,7 +81,7 @@ function updateThisDayInHistory() {
 
     document.getElementById('history-date').textContent = `${month + 1}/${day}`;
     document.getElementById('history-avg-tips').textContent = `$${avgTips.toFixed(2)}`;
-    document.getElementById('history-avg-percent').textContent = `${avgPercent.toFixed(1)}%`;
+    document.getElementById('history-avg-percent').textContent = `${avgPercent.toFixed(2)}%`;
     document.getElementById('history-years').textContent = `Based on ${matchingDays.length} shifts in years: ${years}`;
 }
 
@@ -245,7 +245,7 @@ function updateYearStats() {
     const totalSales = yearData.reduce((sum, d) => sum + d.sales, 0);
     const totalTips = yearData.reduce((sum, d) => sum + d.tips, 0);
     const avgTips = totalTips / yearData.length;
-    const avgPercent = (totalTips / totalSales) * 100;
+    const avgPercent = yearData.reduce((sum, d) => sum + d.tipPercent, 0) / yearData.length;
 
     const bestTipAmount = yearData.reduce((best, current) =>
         current.tips > best.tips ? current : best
@@ -258,7 +258,7 @@ function updateYearStats() {
     document.getElementById('year-total-sales').textContent = `$${totalSales.toLocaleString()}`;
     document.getElementById('year-total-tips').textContent = `$${totalTips.toLocaleString()}`;
     document.getElementById('year-avg-tips').textContent = `$${avgTips.toFixed(2)}`;
-    document.getElementById('year-avg-percent').textContent = `${avgPercent.toFixed(1)}%`;
+    document.getElementById('year-avg-percent').textContent = `${avgPercent.toFixed(2)}%`;
 
     const bestTipAmountStr = `${bestTipAmount.date.getMonth() + 1}/${bestTipAmount.date.getDate()}/${bestTipAmount.date.getFullYear()}`;
     document.getElementById('year-best-tips').textContent =
@@ -323,12 +323,12 @@ function updateYearStats() {
         document.getElementById('year-best-month-tips').textContent =
             `${bestMonthTips.displayName}: $${bestMonthTips.avgTips.toFixed(2)}/day`;
         document.getElementById('year-best-month-percent').textContent =
-            `${bestMonthPercent.displayName}: ${bestMonthPercent.avgTipPercent.toFixed(1)}%`;
+            `${bestMonthPercent.displayName}: ${bestMonthPercent.avgTipPercent.toFixed(2)}%`;
 
         document.getElementById('year-worst-month-tips').textContent =
             `${worstMonthTips.displayName}: $${worstMonthTips.avgTips.toFixed(2)}/day`;
         document.getElementById('year-worst-month-percent').textContent =
-            `${worstMonthPercent.displayName}: ${worstMonthPercent.avgTipPercent.toFixed(1)}%`;
+            `${worstMonthPercent.displayName}: ${worstMonthPercent.avgTipPercent.toFixed(2)}%`;
     } else {
         document.getElementById('year-best-month-tips').textContent = 'No data';
         document.getElementById('year-best-month-percent').textContent = 'No data';
