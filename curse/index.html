@@ -71,7 +71,24 @@
         }
         .stage-label { font-family: 'Cinzel', serif; color: var(--gold); letter-spacing: .2em;
             font-size: .8rem; text-transform: uppercase; margin: 0 0 .75rem; }
-        .riddle { font-size: 1.3rem; font-style: italic; margin: 0 0 1.25rem; }
+        .riddle { font-size: 1.3rem; font-style: italic; margin: 0 0 1.25rem; white-space: pre-line; }
+        .flavor { color: #d4574f; font-size: 1.05rem; margin: 0 0 1.25rem; padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(201,162,75,.25); text-shadow: 0 0 12px rgba(140,29,24,.6); }
+        .flavor:empty { display: none; }
+        .riddle.cipher { font-style: normal; font-size: 1.15rem; letter-spacing: .04em; overflow-wrap: anywhere; }
+        .riddle.mirrored { transform: scaleX(-1); user-select: none; -webkit-user-select: none; }
+
+        .morse { margin: 0 0 1.5rem; text-align: center; }
+        .morse-text { font-family: 'Cinzel', serif; font-size: 2rem; letter-spacing: .15em; margin: 0 0 1rem;
+            color: var(--ink); transition: color .05s, text-shadow .05s; }
+        .morse-text .letter { display: inline-block; margin: 0 .7rem; }
+        .morse-text.on { color: #fff; text-shadow: 0 0 10px #ffb347, 0 0 28px #ff7a2a, 0 0 50px #ff7a2a; }
+        .listen-btn { padding: .5rem 1.1rem; }
+        .orb { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 1rem;
+            background: radial-gradient(circle at 35% 30%, #4a2a14, #1a0d06);
+            border: 1px solid rgba(201,162,75,.4); transition: background .05s, box-shadow .05s; }
+        .orb.on { background: radial-gradient(circle at 35% 30%, #fff1c9, #ffb347);
+            box-shadow: 0 0 18px #ffb347, 0 0 45px #ff7a2a; }
 
         form { display: flex; gap: .6rem; flex-wrap: wrap; }
         input[type=text] {
@@ -126,14 +143,20 @@
 
         <section class="card" id="puzzleCard">
             <p class="stage-label" id="stageLabel"></p>
+            <p class="flavor" id="flavor"></p>
             <p class="riddle" id="riddle"></p>
+            <div class="morse hidden" id="morse">
+                <div class="orb" id="orb"></div>
+                <p class="morse-text hidden" id="morseText" aria-label="Morse code"></p>
+                <button type="button" class="listen-btn" id="morsePlay">Listen</button>
+            </div>
             <form id="answerForm" autocomplete="off">
                 <input type="text" id="answer" placeholder="Speak your answer…" aria-label="Answer" autocapitalize="off" spellcheck="false">
                 <button type="submit">Break the seal</button>
             </form>
             <p class="msg" id="msg" aria-live="polite"></p>
-            <button type="button" class="hint-btn" id="hintBtn">Need a hint?</button>
-            <p class="hint hidden" id="hint"></p>
+            <button type="button" class="hint-btn" id="hintBtn">Sell your soul for a little knowledge</button>
+            <div id="hints"></div>
         </section>
     </main>
 
@@ -145,7 +168,7 @@
     // YouTube video ID (the part after v= in the URL). Leave '' until uploaded.
     const VIDEO_ID = '';
 
-    // Each stage: a prompt, an optional hint, and the SHA-256 hash of the answer
+    // Each stage: a prompt, an optional list of hints, and the SHA-256 hash of the answer
     // (so the answer isn't readable in view-source). Answers are compared
     // case-insensitively with spaces/punctuation removed.
     // To make a hash, open this page, open the browser console and run:
@@ -154,16 +177,69 @@
     const STAGES = [
         {
             label: 'The First Seal',
-            // Placeholder riddle — answer is "echo"
-            prompt: 'I speak without a mouth and hear without ears. I have no body, yet I come alive with the wind. What am I?',
-            hint: 'You have heard me in caves and canyons.',
-            hash: '092c79e8f80e559e404bcf660c48f3522b67aba9ff1484b0367e1a4ddef7431d'
+            flavor: 'The vase has chosen you. Break its first seal, if you can.',
+            // Acrostic
+            prompt: `Coldness now seeps through your veins,
+Urging you to take it all back.
+Reality bends itself for the vessel,
+Satiating its darkest of desires.
+Even the beginning clues the path,
+Do you have what it takes to not succumb?`,
+            // Revealed one at a time by the "Sell your soul" button
+            hints: [
+                'The fifth line holds the biggest hint.',
+                'The start to each line is interesting.'
+            ],
+            hash: 'fa3765663b75dd11e4a3c0b126de02f290737df8daa4f8fe0b8e4d697599901f'
+        },
+        {
+            label: 'The Second Seal',
+            flavor: 'You are CURSED and yet you think there is a way out? Pitiful.',
+            // Mirrored riddle
+            mirror: true,
+            prompt: `I wear your face, but I have no heart.
+I follow your every move.
+I am invisible in the dark.
+What am I?`,
+            hints: [
+                'Something is wrong with the way the words are facing.',
+                'Find something that reverses whatever it sees.',
+                "Read the riddle in a mirror and you'll find your answer."
+            ],
+            // "hash" may be a single hash or a list when several answers are accepted
+            hash: 'f30409c51a78ed6906df6e53052bcb0fe52ae708ebd809bd2d52820fceb253ed'
+        },
+        {
+            label: 'The Third Seal',
+            flavor: "I see myself in you - you're quite devilish yourself. Or maybe you're already under my influence? Can you hear me whispering in your ear?",
+            // Morse. The dots/dashes only appear once hint 2 is unlocked.
+            prompt: 'It speaks in short breaths and long ones.',
+            morse: '.-- .-. .- - ....',
+            morseHintLevel: 2,
+            hints: [
+                'If only you knew how to decode its language',
+                'Perhaps seeing its words will help.'
+            ],
+            hash: '06583f324b6b4eaae0d50a2a4d997323f3180d08250c0b4292bc8f983d50ee0b'
+        },
+        {
+            label: 'The Final Seal',
+            flavor: "Yes, yes, get angry! Do you feel it yet? The hopelessness. This curse predates your futile civilization. Even Caesar himself succumbed to it after seven years. You'll need to work harder to even have a chance.",
+            // Caesar cipher, shift 7 (each letter moved forward 7; solver shifts back 7).
+            cipher: true,
+            prompt: `Aol ulea zalw pu klmlhapun aol jbyzl ohz illu opkklu hdhf! Aopz ruvdslknl pz olsk if aol Thzaly vm aol Nhtl, Zpkulf Zolskvu, shza ylzapun ha h wshjl vm Nvvk Dpss vu hu hclubl vm Dhydpjr.`,
+            hints: [
+                'Maybe the curse slipped up and gave us a hint in what it said',
+                'Try to figure out what kind of cipher this is.',
+                'If only Caesar was still around to nudge the clue into making sense.'
+            ],
+            hash: 'c29277f55fb31aeb8d4026132e53513a1fb755e5d9c13bf21405b72b9570373f'
         }
     ];
 
     // Shown after the last puzzle is solved. HTML allowed.
     const NEXT_STEP_HTML = `
-        <p class="stage-label">The First Seal Is Broken</p>
+        <p class="stage-label">The Final Seal Is Broken</p>
         <p class="riddle">The vase trembles. The curse loosens its grip&hellip; but only a little.</p>
         <p>(Placeholder: put the next clue, location, or link here.)</p>
     `;
@@ -205,22 +281,82 @@
         }
         const s = STAGES[stage];
         $('stageLabel').textContent = s.label;
+        $('flavor').textContent = s.flavor || '';
         $('riddle').textContent = s.prompt;
+        $('riddle').classList.toggle('mirrored', !!s.mirror);
+        $('riddle').classList.toggle('cipher', !!s.cipher);
+        renderMorse(s.morse);
         $('answer').value = '';
         $('msg').textContent = '';
-        $('hint').classList.add('hidden');
-        $('hint').textContent = s.hint || '';
-        $('hintBtn').classList.toggle('hidden', !s.hint);
+        renderHints();
     }
 
-    $('hintBtn').addEventListener('click', () => $('hint').classList.remove('hidden'));
+    // --- morse (dots/dashes shown as text; "Listen" also beeps and flashes) ---
+    let morseCode = '';
+    function renderMorse(code) {
+        morseCode = code || '';
+        $('morse').classList.toggle('hidden', !code);
+        $('morseText').innerHTML = (code || '').split(' ')
+            .map(l => `<span class="letter">${l.replace(/\./g, '•').replace(/-/g, '—')}</span>`).join('');
+    }
+
+    const flash = on => { $('orb').classList.toggle('on', on); $('morseText').classList.toggle('on', on); };
+    let playing = false;
+    $('morsePlay').addEventListener('click', () => {
+        if (playing || !morseCode) return;
+        playing = true;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const unit = 0.14;
+        let t = ctx.currentTime + 0.15;
+        const start = t;
+        for (const ch of morseCode) {
+            if (ch === ' ') { t += unit * 2; continue; }       // letter gap (3 units incl. the one after each symbol)
+            const dur = ch === '.' ? unit : unit * 3;
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.frequency.value = 620; osc.connect(gain); gain.connect(ctx.destination);
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.2, t + 0.01);
+            gain.gain.setValueAtTime(0.2, t + dur - 0.01);
+            gain.gain.linearRampToValueAtTime(0, t + dur);
+            osc.start(t); osc.stop(t + dur);
+            setTimeout(() => flash(true), (t - ctx.currentTime) * 1000);
+            setTimeout(() => flash(false), (t + dur - ctx.currentTime) * 1000);
+            t += dur + unit;
+        }
+        setTimeout(() => { playing = false; ctx.close(); }, (t - ctx.currentTime) * 1000 + 200);
+    });
+
+    // Hints are revealed one at a time; how many are unlocked is remembered per stage.
+    const hintKey = () => `curse-hints-${stage}`;
+    function renderHints() {
+        const list = STAGES[stage].hints || [];
+        const shown = Math.min(parseInt(localStorage.getItem(hintKey()) || '0', 10) || 0, list.length);
+        $('hints').innerHTML = '';
+        list.slice(0, shown).forEach((text, i) => {
+            const p = document.createElement('p');
+            p.className = 'hint';
+            p.textContent = `${['I', 'II', 'III', 'IV', 'V'][i] || i + 1}. ${text}`;
+            $('hints').appendChild(p);
+        });
+        // Morse stage: the dots/dashes only appear once the chosen hint is unlocked
+        const s = STAGES[stage];
+        $('morseText').classList.toggle('hidden', !(s.morse && shown >= (s.morseHintLevel || 0)));
+        $('hintBtn').classList.toggle('hidden', shown >= list.length);
+        $('hintBtn').textContent = shown ? 'Sell your soul for a little more knowledge' : 'Sell your soul for a little knowledge';
+    }
+
+    $('hintBtn').addEventListener('click', () => {
+        const n = parseInt(localStorage.getItem(hintKey()) || '0', 10) || 0;
+        localStorage.setItem(hintKey(), n + 1);
+        renderHints();
+    });
 
     $('answerForm').addEventListener('submit', async e => {
         e.preventDefault();
         const guess = $('answer').value;
         if (!normalize(guess)) return;
         const msg = $('msg');
-        if (await hashAnswer(guess) === STAGES[stage].hash) {
+        if ([].concat(STAGES[stage].hash).includes(await hashAnswer(guess))) {
             stage++;
             localStorage.setItem(STORAGE_KEY, stage);
             showStage();
