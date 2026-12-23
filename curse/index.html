@@ -72,9 +72,12 @@
         .stage-label { font-family: 'Cinzel', serif; color: var(--gold); letter-spacing: .2em;
             font-size: .8rem; text-transform: uppercase; margin: 0 0 .75rem; }
         .riddle { font-size: 1.3rem; font-style: italic; margin: 0 0 1.25rem; white-space: pre-line; }
-        .flavor { color: #d4574f; font-size: 1.05rem; margin: 0 0 1.25rem; padding-bottom: 1rem;
-            border-bottom: 1px solid rgba(201,162,75,.25); text-shadow: 0 0 12px rgba(140,29,24,.6); }
-        .flavor:empty { display: none; }
+        .voices { margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(201,162,75,.25); }
+        .flavor { color: #d4574f; font-size: 1.05rem; margin: 0; text-shadow: 0 0 12px rgba(140,29,24,.6); }
+        .flavor:empty, .guide:empty { display: none; }
+        /* a second, friendlier voice that starts speaking partway through */
+        .guide { color: #7be0a0; font-size: 1.05rem; margin: .9rem 0 0; text-shadow: 0 0 12px rgba(60,200,120,.45);
+            animation: rise 1.6s ease 1.2s both; }
         .riddle.cipher { font-style: normal; font-size: 1.15rem; letter-spacing: .04em; overflow-wrap: anywhere; }
         .riddle.mirrored { transform: scaleX(-1); user-select: none; -webkit-user-select: none; }
 
@@ -143,7 +146,10 @@
 
         <section class="card" id="puzzleCard">
             <p class="stage-label" id="stageLabel"></p>
-            <p class="flavor" id="flavor"></p>
+            <div class="voices">
+                <p class="flavor" id="flavor"></p>
+                <p class="guide" id="guide"></p>
+            </div>
             <p class="riddle" id="riddle"></p>
             <div class="morse hidden" id="morse">
                 <div class="orb" id="orb"></div>
@@ -166,7 +172,7 @@
        ==================================================================== */
 
     // YouTube video ID (the part after v= in the URL). Leave '' until uploaded.
-    const VIDEO_ID = '';
+    const VIDEO_ID = 'XyIf71oW_e4';
 
     // Each stage: a prompt, an optional list of hints, and the SHA-256 hash of the answer
     // (so the answer isn't readable in view-source). Answers are compared
@@ -223,25 +229,28 @@ What am I?`,
             hash: '06583f324b6b4eaae0d50a2a4d997323f3180d08250c0b4292bc8f983d50ee0b'
         },
         {
-            label: 'The Final Seal',
-            flavor: "Yes, yes, get angry! Do you feel it yet? The hopelessness. This curse predates your futile civilization. Even Caesar himself succumbed to it after seven years. You'll need to work harder to even have a chance.",
+            label: 'The Fourth Seal',
+            // A second voice (green) starts speaking here and helps the solver from now on.
+            guide: "Great, it's distracted by its own ego. I've been trying to help you, and I think now is the time for us to act. I can't speak freely just yet, but decode this and find the key to breaking the curse.",
+            flavor: "Yes, yes, get angry! Release your wrath! It's just begging to come out! Unleash me upon the world!",
             // Caesar cipher, shift 7 (each letter moved forward 7; solver shifts back 7).
             cipher: true,
             prompt: `Aol ulea zalw pu klmlhapun aol jbyzl ohz illu opkklu hdhf! Aopz ruvdslknl pz olsk if aol Thzaly vm aol Nhtl, Zpkulf Zolskvu, shza ylzapun ha h wshjl vm Nvvk Dpss vu hu hclubl vm Dhydpjr.`,
             hints: [
-                'Maybe the curse slipped up and gave us a hint in what it said',
-                'Try to figure out what kind of cipher this is.',
-                'If only Caesar was still around to nudge the clue into making sense.'
+                "If whoever cursed you doesn't understand this, maybe it's the oldest cipher there is.",
+                'I wonder if these entities ever met a famous Roman emperor.',
+                'Is it going to take you seven years to figure this one out?'
             ],
-            hash: 'c29277f55fb31aeb8d4026132e53513a1fb755e5d9c13bf21405b72b9570373f'
+            hash: '07d715edb696fb5f628f7298e5d7217ed4d2bdfc5347a1c55fee30832267f21d'
         }
     ];
 
     // Shown after the last puzzle is solved. HTML allowed.
     const NEXT_STEP_HTML = `
-        <p class="stage-label">The Final Seal Is Broken</p>
-        <p class="riddle">The vase trembles. The curse loosens its grip&hellip; but only a little.</p>
-        <p>(Placeholder: put the next clue, location, or link here.)</p>
+        <p class="stage-label">The Fourth Seal Is Broken</p>
+        <p class="guide" style="animation:none">Power. You found it. The curse did not want you to.</p>
+        <p class="guide" style="animation:none">There is one thing left. To break a curse, you must know the name of the one who cast it. Find its name, and it can never hold you again.</p>
+        <p style="color:var(--dim)">(Placeholder: the hunt for the name begins here.)</p>
     `;
 
     /* ====================================================================
@@ -270,6 +279,11 @@ What am I?`,
     })();
 
     // --- stages ---
+    // Testing shortcut, works only on localhost: /curse/?stage=4 jumps straight to stage 4.
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+        const jump = parseInt(new URLSearchParams(location.search).get('stage'), 10);
+        if (jump >= 1) localStorage.setItem(STORAGE_KEY, jump - 1);
+    }
     let stage = Math.min(parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0, STAGES.length);
 
     function showStage() {
@@ -282,6 +296,7 @@ What am I?`,
         const s = STAGES[stage];
         $('stageLabel').textContent = s.label;
         $('flavor').textContent = s.flavor || '';
+        $('guide').textContent = s.guide || '';
         $('riddle').textContent = s.prompt;
         $('riddle').classList.toggle('mirrored', !!s.mirror);
         $('riddle').classList.toggle('cipher', !!s.cipher);
